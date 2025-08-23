@@ -16,9 +16,9 @@ return new class extends Migration {
             $table->uuid('uuid');
             $table->string('name')->unique();
             $table->string('url')->unique();
-            $table->string('phone')->unique()->nullable();
             $table->string('whatsapp')->unique();
             $table->string('email')->unique();
+            $table->string('phone')->unique()->nullable();
             $table->string('facebook')->unique()->nullable();
             $table->string('instagram')->unique()->nullable();
             $table->string('youtube')->unique()->nullable();

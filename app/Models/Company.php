@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Http\Resources\CompanyResource;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +10,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class Company extends Model
 {
+
+    use HasFactory;
+
     protected $fillable = [
         'category_id',
         'uuid',

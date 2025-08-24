@@ -11,6 +11,8 @@ services:
         working_dir: /var/www/
         volumes: 
             - ./:/var/www
+        depends_on:
+            - micro_01_redis
         networks:
             - microservices          
     nginx:
@@ -24,6 +26,24 @@ services:
             - ./docker/nginx/:/etc/nginx/conf.d/
         networks:
             - microservices
+
+    micro_01_queue:
+        build:
+            args:
+                user: icaro
+                uid: 1000
+            context: ./
+            dockerfile: Dockerfile 
+        command: "php artisan queue:work"
+        restart: unless-stopped
+        volumes:
+            - ./:/var/www
+        depends_on:
+            - micro_01_redis
+            - db_micro_01
+        networks:
+            - microservices           
+
     db_micro_01:
         image: mysql:8.0
         restart: unless-stopped
@@ -37,7 +57,13 @@ services:
         ports:
           - 3308:3306
         networks:
-            - microservices          
+            - microservices
+    micro_01_redis:
+        image: redis:latest
+        ports:
+          - 6378:6379
+        networks:
+            - microservices                      
 networks:
   microservices:
       driver: bridge

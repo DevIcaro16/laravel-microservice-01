@@ -5,16 +5,20 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUpdateCompany;
 use App\Http\Resources\CompanyResource;
+use App\Jobs\CompanyCreatedJob;
 use App\Models\Company;
+use App\Services\EvaluationService;
 use Illuminate\Http\Request;
 
 class CompanyController extends Controller
 {
     protected $repository;
+    protected $evaluationService;
 
-    public function __construct(Company $model)
+    public function __construct(Company $model, EvaluationService $evaluationService)
     {
         $this->repository = $model;
+        $this->evaluationService = $evaluationService;
     }
 
 
@@ -36,6 +40,8 @@ class CompanyController extends Controller
     {
         $company = $this->repository->create($request->validated());
 
+        CompanyCreatedJob::dispatch($company->email); //Envia o email.
+
         return new CompanyResource($company);
     }
 
@@ -45,7 +51,13 @@ class CompanyController extends Controller
     public function show(string $uuid)
     {
         $company = $this->repository->where('uuid', $uuid)->firstOrFail();
-        return new CompanyResource($company);
+
+        $evaluations = $this->evaluationService->getEvaluationsCompany($uuid);
+
+        return (new CompanyResource($company))
+            ->additional([
+                'evaluations' => json_decode($evaluations)
+            ]);
     }
 
     /**

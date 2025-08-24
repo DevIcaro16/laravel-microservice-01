@@ -22,6 +22,8 @@ RUN useradd -G www-data,root -u $uid -d /home/$user $user
 RUN mkdir -p /home/$user/ .composer && \
     chown -R $user:$user /home/$user
 
+RUN pecl install -o -f redis && rm -rf /tmp/pear && docker-php-ext-enable redis
+
 WORKDIR /var/www
 
 USER $user
